@@ -333,3 +333,7 @@ const styles = StyleSheet.create({
     zIndex: 100
   },
 });
+
+
+
+// npx expo start --tunnel
