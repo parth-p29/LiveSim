@@ -1,47 +1,33 @@
-import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import React, { useRef } from 'react';
+import { View, Text, Image, StyleSheet, Animated } from 'react-native';
 
-export default function Comment( {userName, profilePic, userComment}) {
+/* show the entire row only after the avatar finishes loading */
+export default function Comment({ userName, profilePic, userComment }) {
+  const opacity = useRef(new Animated.Value(0)).current;
 
-  const pfp = require(`../assets/icons/icon.png`)
+  const onAvatarLoaded = () => {
+    Animated.timing(opacity, { toValue: 1, duration: 150, useNativeDriver: true }).start();
+  };
 
   return (
-    <View style={styles.commentsContainer}>
-      <Image source={pfp} style={styles.pfp} />
+    <Animated.View style={[styles.row, { opacity }]}>
+      <Image source={profilePic} style={styles.pfp} onLoadEnd={onAvatarLoaded} />
 
       <View style={styles.textContainer}>
-        <Text style={styles.commentUser}>{userName}</Text>
+        <Text style={styles.name}>{userName}</Text>
         <Text style={styles.comment}>{userComment}</Text>
       </View>
-
-    </View>
+    </Animated.View>
   );
 }
 
+/* ---------- styles ---------- */
 const styles = StyleSheet.create({
-    /* ---------------- COMMENTS ---------------- */
-    commentsContainer: {
-        flexDirection: 'row',
-        marginVertical: 3,
-        alignItems: 'center',
-      },
+  row: { flexDirection:'row', marginVertical:3, alignItems:'center' },
 
-      comment: {
-        color: 'white',
-        fontSize: 14,
-        marginVertical: 2,
-      },
+  pfp: { width:30, height:30, borderRadius:15, marginRight:8 },
 
-      commentUser: {
-        fontWeight: 'bold',
-        color: 'white',
-      },
-
-      pfp: {
-        width: 30,
-        height: 30,
-        borderRadius: 15,
-        marginRight: 8,
-        alignItems: 'center'
-      }
+  textContainer: { flexShrink:1 },
+  name:    { fontWeight:'bold', color:'#fff' },
+  comment: { color:'#fff', fontSize:14, marginVertical:2 },
 });
