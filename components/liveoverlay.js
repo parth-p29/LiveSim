@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import LiveBadge from './livebadge';
 import Comment from './comment';
@@ -74,18 +75,71 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
         text: commentText,
       };
       setComments((oldComments) => [...oldComments, newComment]);
-    }, 5000);
+    }, 1000);
 
     return () => clearInterval(intervalId);
   }, []);
 
+  // This just scrolls to the end of the comments when a new comment is added
   useEffect(() => {
     scrollViewRef.current.scrollToEnd({ animated: true });
   }, [comments]);
 
+  /* ---------- HEART SPAWNER WITH 4 DENSITIES ---------- */
+  const [hearts, setHearts] = useState([]);      // array of ids
+
+  useEffect(() => {
+    /* modes: heavy → medium → light → low → repeat */
+    const MODES = [
+      { interval:  80,  batch: 1, duration: 60000 }, // heavy   – 60 s
+      { interval: 250,  batch: 1, duration: 30000 }, // medium  – 30 s
+      { interval: 600,  batch: 1, duration: 10000 }, // light   – 10 s
+      { interval:1000,  batch: 1, duration:  8000 }, // low     –  8 s
+    ];
+  
+    const spawnHeart = () => {
+      const id = Date.now() + Math.random();
+      setHearts(prev => [...prev, id]);
+      setTimeout(() => {
+        setHearts(prev => prev.filter(h => h !== id));
+      }, 3000); // match AnimatedHeart’s lifetime
+    };
+  
+    let modeIndex = 0;
+    let spawnTimer;
+    let modeTimer;     // switches between densities
+  
+    /* spawn hearts forever using the current mode’s interval / batch */
+    const startSpawning = () => {
+      const { interval, batch } = MODES[modeIndex];
+      for (let i = 0; i < batch; i++) spawnHeart();
+      spawnTimer = setTimeout(startSpawning, interval);
+    };
+  
+    /* switch to the next mode after the current mode’s duration */
+    const scheduleNextMode = () => {
+      modeTimer = setTimeout(() => {
+        modeIndex = (modeIndex + 1) % MODES.length;
+        scheduleNextMode();        // chain the next duration
+      }, MODES[modeIndex].duration);
+    };
+  
+    startSpawning();     // begin spawning immediately
+    scheduleNextMode();  // and schedule the first mode switch
+  
+    /* cleanup */
+    return () => {
+      clearTimeout(spawnTimer);
+      clearTimeout(modeTimer);
+    };
+  }, []);
+
+
+
+
   return (
     // <TouchableOpacity onPress={handleScreenTap}>
-      <TouchableOpacity activeOpacity={1} onPress={handleScreenTap} style={styles.overlayContainer}>
+      <View activeOpacity={1} onPress={handleScreenTap} style={styles.overlayContainer}>
         <View style={styles.topBar}>
           <View style={styles.userInfo}>
             <Image source={userAvatar} style={styles.avatar} />
@@ -121,7 +175,7 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
               );
             })}
           </ScrollView>
-        </View> */}
+        </View>
 
               {/* SCROLL WRAPPER */}
         <View style={styles.scrollWrapper}>
@@ -141,17 +195,13 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
           </ScrollView>
         </View>
 
-        {/* <View style={styles.buyBadgeContainer}>
-          <Text style={styles.buyBadgeText}>Buy a badge to support youngezee</Text>
-          <TouchableOpacity style={styles.buyButton}>
-            <Text style={styles.buyButtonText}>Buy</Text>
-          </TouchableOpacity>
-        </View> */}
-
         <View style={styles.floatingHearts}>
-          <AnimatedHeart />
+          {/* <AnimatedHeart /> */}
+          {hearts.map(id => (
+            <AnimatedHeart key={id} />
+))}
         </View>
-      </TouchableOpacity>
+      </View>
     // </TouchableOpacity>
   );
 }
@@ -243,7 +293,7 @@ const styles = StyleSheet.create({
   bottomOverlay: {
     position: 'absolute',
     bottom: 0, left: 0, right: 0,
-    height: 40,
+    height: 0,
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
   scrollWrapper: {
@@ -251,17 +301,16 @@ const styles = StyleSheet.create({
     // We'll rely on not clipping (overflow: 'visible') for partial
     flexDirection: 'row',
     alignItems: 'flex-end',
-    height: 240, 
+    height: 220, //220 
     width: '90%',
-    marginTop: 170,
-    overflow:'hidden',
-  },
+    marginTop: 190,
+    },
 
   scrollArea: {
     // If you do not want the ScrollView itself clipping,
     // also set overflow: 'visible' in contentContainerStyle or parent.
-    overflow: 'visible',
     paddingHorizontal: 10,
+    textOverflow: 'ellipsis',
   },
 
   floatingHearts: {
@@ -272,5 +321,15 @@ const styles = StyleSheet.create({
   heart: {
     fontSize: 24,
     marginVertical: 4,
+  },
+
+  fadeBottom: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    top: -5,
+    height: 15, // height of the bottom fade
+    zIndex: 100
   },
 });

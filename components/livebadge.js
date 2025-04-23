@@ -6,7 +6,7 @@ export default function LiveBadge() {
   return (
     <LinearGradient
       // An array of color stops for the gradient
-      colors={['#FD297B', '#F56095']}
+      colors={['#FF0068', '#FF0068']}
       style={styles.liveBadge}
     >
       <Text style={styles.liveBadgeText}>LIVE</Text>
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
 
     padding: 9,
 
-    borderRadius: '10%',
+    borderRadius: '8%',
     // We use flex/alignItems/justifyContent to center the text,
     // but it’s optional depending on your layout.
     alignItems: 'center',
@@ -28,9 +28,9 @@ const styles = StyleSheet.create({
   },
   liveBadgeText: {
     color: '#fff',
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
-    letterSpacing: 0.5,
+    letterSpacing: 1,
     textTransform: 'uppercase',
   },
 });

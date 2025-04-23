@@ -3,7 +3,7 @@ import { View, StyleSheet, Image} from 'react-native';
 import { CameraView } from 'expo-camera';
 import InstagramLiveOverlay from '../components/liveoverlay';
 
-const x = require('../assets/icons/x.png')
+const x = require('../assets/icons/xer.jpg')
 
 
 export default function LiveSimScreen({ navigation }) {
@@ -50,19 +50,31 @@ const styles = StyleSheet.create({
     height: 45,
     backgroundColor: 'transparent',
   },
+  //old
+  // blackBottom: {
+  //   height: 115,
+  //   backgroundColor: '#05090C',
+  //   flexDirection: 'row',
+  //   alignItems: 'flex-start',
+  //   verticalAlign: 'top',
+  //   justifyContent: 'center',
+  //   padding: 10
+  // },
+
   blackBottom: {
     height: 115,
-    backgroundColor: '#05090C',
+    backgroundColor: '#000',
     flexDirection: 'row',
     alignItems: 'flex-start',
     verticalAlign: 'top',
     justifyContent: 'center',
-    padding: 10
+    paddingTop: 10
   },
   xStyle: {
     // width: '100%',
     // height: '100%',
-    width: 410,
-    height: 50,
+    marginTop: 5,
+    width: 430,
+    height: 55,
   }
 });

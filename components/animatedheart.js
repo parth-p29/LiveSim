@@ -1,67 +1,56 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Icon from 'react-native-vector-icons/AntDesign';
-import {TouchableOpacity, Dimensions} from 'react-native';
+import { TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
 import Animated, {
-  useAnimatedStyle,
   useSharedValue,
+  useAnimatedStyle,
   withTiming,
-  withDelay,
-  interpolate,
 } from 'react-native-reanimated';
 
-const window = Dimensions.get('window');
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const AnimatedHeart = () => {
-  const positionY = useSharedValue(0);
-  const maxPositionY = Math.ceil(window.height / 0.5) * 0.1;
+  /* ───────── unique path parameters (one-time per heart) ───────── */
+  const amplitude = useRef((4 + Math.random() * 6) * (Math.random() < 0.5 ? -1 : 1)).current; // ±4-10 px
+  const cycles    = useRef(1 + Math.random()).current;                                         // 1-2 sine cycles
+  const BASE_X    = -20;   // every heart starts at exactly the same X (column)
+
+  /* ───────── vertical travel ───────── */
+  const TRAVEL = SCREEN_HEIGHT * 0.5;
+  const y = useSharedValue(0);
+
   const animate = () => {
-    positionY.value = withTiming(-maxPositionY, {
-      duration: 2000,
-    });
+    y.value = withTiming(-TRAVEL, { duration: 3000 });
   };
+  useEffect(animate, []);
 
+  /* ───────── animated style ───────── */
   const animatedStyle = useAnimatedStyle(() => {
-    const yAnimation = interpolate(
-      positionY.value,
-      [maxPositionY * -1, 0],
-      [maxPositionY, 0],
-    );
-
-    const xAnimation = interpolate(
-      yAnimation,
-      [
-        0,
-        maxPositionY * 0.25,
-        maxPositionY * 0.35,
-        maxPositionY * 0.45,
-        maxPositionY * 0.55,
-        maxPositionY * 0.65,
-      ],
-      [25, -5, 15, -10, 30, 20],
-    );
-
-    const opacityAnimation = interpolate(yAnimation, [0, maxPositionY], [1, 0]);
+    const progress = -y.value / TRAVEL;                        // 0 → 1
+    const translateX = BASE_X + amplitude * Math.sin(progress * Math.PI * 2 * cycles);
+    const opacity    = 1 - progress;                           // fade over ascent
 
     return {
-      transform: [
-        {
-          translateY: positionY.value,
-        },
-        {
-          translateX: xAnimation,
-        },
-      ],
-      opacity: opacityAnimation,
+      transform: [{ translateY: y.value }, { translateX }],
+      opacity,
     };
   });
 
   return (
-    <Animated.View style={animatedStyle}>
-      <TouchableOpacity onPress={animate}>
-        <Icon name="heart" color={'red'} size={32} />
+    <Animated.View style={[styles.heart, animatedStyle]}>
+      <TouchableOpacity activeOpacity={0.8} onPress={animate}>
+        <Icon name="heart" color="#ffffff" size={25} />
       </TouchableOpacity>
     </Animated.View>
   );
 };
+
+const styles = StyleSheet.create({
+  heart: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,              // every heart spawns at the exact same spot
+  },
+});
 
 export default AnimatedHeart;
