@@ -48,6 +48,11 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
     { username: 'hey_sarah2002', profile_pic: AVATARS[5], text: 'bought a badge 💖💖' },
   ]);
 
+  const [user, setUserAvatar] = useState({
+    dark_emeralds: AVATARS[4],
+    hey_sarah2002: AVATARS[5],
+  });
+
   const [followers, setFollowers] = useState(53);
   const [followDisplay, setFollowDisplay] = useState('53');
 
@@ -66,14 +71,35 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
 
   /* auto-add comments every second */
   const scrollViewRef = useRef();
+  const userRef = useRef(user); // ✅ 1. Add a ref to hold latest user state
+
+  // ✅ 2. Keep the ref updated whenever user state changes
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+  
   useEffect(() => {
     const id = setInterval(() => {
       const { username } = userArray[Math.floor(Math.random() * userArray.length)];
       const text = allComments[Math.floor(Math.random() * allComments.length)];
-      const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-
+      let avatar;
+  
+      // ✅ 3. Use ref instead of stale 'user'
+      if (!(username in userRef.current)) {
+        console.log(`Adding new user: ${username}`);
+        avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  
+        // ✅ 4. Update state and ref will get updated by effect
+        setUserAvatar(prev => ({ ...prev, [username]: avatar }));
+      } else {
+        avatar = userRef.current[username] ?? null;
+      }
+  
+      console.log('Current user state:', userRef.current);
+  
       setComments(prev => [...prev, { username, profile_pic: avatar, text }]);
     }, 3000);
+  
     return () => clearInterval(id);
   }, []);
 
