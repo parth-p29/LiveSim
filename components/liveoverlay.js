@@ -73,7 +73,6 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
   const scrollViewRef = useRef();
   const userRef = useRef(user); // ✅ 1. Add a ref to hold latest user state
 
-  // ✅ 2. Keep the ref updated whenever user state changes
   useEffect(() => {
     userRef.current = user;
   }, [user]);
@@ -86,7 +85,6 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
   
       // ✅ 3. Use ref instead of stale 'user'
       if (!(username in userRef.current)) {
-        console.log(`Adding new user: ${username}`);
         avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
   
         // ✅ 4. Update state and ref will get updated by effect
@@ -94,9 +92,7 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
       } else {
         avatar = userRef.current[username] ?? null;
       }
-  
-      console.log('Current user state:', userRef.current);
-  
+    
       setComments(prev => [...prev, { username, profile_pic: avatar, text }]);
     }, 3000);
   

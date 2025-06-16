@@ -48,8 +48,8 @@ const AnimatedHeart = () => {
 const styles = StyleSheet.create({
   heart: {
     position: 'absolute',
-    bottom: 0,
-    right: 0,              // every heart spawns at the exact same spot
+    bottom: 5,
+    right: -17,              // every heart spawns at the exact same spot
   },
 });
 

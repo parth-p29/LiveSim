@@ -15,7 +15,7 @@ export default function LiveSimScreen({ navigation }) {
     }
 
     function exitLiveStream() {
-        navigation.navigate('Configure Your Live Stream');
+        navigation.navigate('Configure your livestream');
     }
 
     return (
@@ -50,16 +50,6 @@ const styles = StyleSheet.create({
     height: 45,
     backgroundColor: 'transparent',
   },
-  //old
-  // blackBottom: {
-  //   height: 115,
-  //   backgroundColor: '#05090C',
-  //   flexDirection: 'row',
-  //   alignItems: 'flex-start',
-  //   verticalAlign: 'top',
-  //   justifyContent: 'center',
-  //   padding: 10
-  // },
 
   blackBottom: {
     height: 115,
@@ -71,8 +61,6 @@ const styles = StyleSheet.create({
     paddingTop: 10
   },
   xStyle: {
-    // width: '100%',
-    // height: '100%',
     marginTop: 5,
     width: 430,
     height: 55,
