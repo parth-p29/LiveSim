@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { StyleSheet, View, Alert, Image, Button } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
+import * as ImageManipulator from 'expo-image-manipulator';
 
 interface Props {
   size: number
@@ -62,14 +63,26 @@ export default function Avatar({ url, size = 150, onUpload }: Props) {
         throw new Error('No image uri!') // Realistically, this should never happen, but just in case...
       }
 
-      const arraybuffer = await fetch(image.uri).then((res) => res.arrayBuffer())
+    // ✅ Compress and resize the image
+    const compressed = await ImageManipulator.manipulateAsync(
+        image.uri,
+        [{ resize: { width: 600 } }], // Resize to 600px wide (adjust as needed)
+        {
+            compress: 0.6, // Compress to 60% quality
+            format: ImageManipulator.SaveFormat.JPEG,
+        }
+        );
 
-      const fileExt = image.uri?.split('.').pop()?.toLowerCase() ?? 'jpeg'
+    const response = await fetch(compressed.uri);
+    const arraybuffer = await response.arrayBuffer();
+
+    const fileExt = compressed.uri.split('.').pop()?.toLowerCase() ?? 'jpeg';
       const path = `${Date.now()}.${fileExt}`
       const { data, error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(path, arraybuffer, {
           contentType: image.mimeType ?? 'image/jpeg',
+          upsert: true, // Overwrite existing files with the same name
         })
 
       if (uploadError) {
@@ -99,9 +112,9 @@ export default function Avatar({ url, size = 150, onUpload }: Props) {
       ) : (
         <View style={[avatarSize, styles.avatar, styles.noImage]} />
       )}
-      <View>
+      <View style={styles.upload}>
         <Button
-          title={uploading ? 'Uploading ...' : 'Upload'}
+          title={uploading ? 'Uploading ...' : 'Change Profile Picture'}
           onPress={uploadAvatar}
           disabled={uploading}
         />
@@ -112,9 +125,17 @@ export default function Avatar({ url, size = 150, onUpload }: Props) {
 
 const styles = StyleSheet.create({
   avatar: {
-    borderRadius: 5,
+    margin: 'auto',
+    borderRadius: '90%',
     overflow: 'hidden',
     maxWidth: '100%',
+    width: 100,
+    height: 100,
+  },
+  upload: {
+    marginTop: 25,
+    marginBottom: 10,
+    width: '100%',
   },
   image: {
     objectFit: 'cover',
@@ -125,6 +146,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: 'rgb(200, 200, 200)',
-    borderRadius: 5,
+    borderRadius: '90%',
   },
 })

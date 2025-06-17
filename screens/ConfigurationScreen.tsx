@@ -1,21 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Button, Input } from '@rneui/themed'
+import { Button, Input, Slider } from '@rneui/themed'
 import Avatar from '../components/avatar';
 import { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 
-
-function ConfigurationScreen({ session }: { session: Session }) {
+function ConfigurationScreen({ route, navigation }) {
 
   const [loading, setLoading] = useState(false)
   const [username, setUsername] = useState('')
   const [website, setWebsite] = useState('')
   const [avatarUrl, setAvatarUrl] = useState('')
+  const { session } = route.params || {};
 
   useEffect(() => {
     if (session) {
       getProfile()
+    }
+    else{
+      console.error('No session found!')
     }
   }, [session])
   async function getProfile() {
@@ -68,6 +71,7 @@ function ConfigurationScreen({ session }: { session: Session }) {
       }
       console.log(`Updating profileID: ${session?.user.id}`)
       const { error } = await supabase.from('profiles').upsert(updates)
+      console.log(`Successfully updated: ${session?.user.id}`)
       if (error) {
         throw error
       }
@@ -83,7 +87,28 @@ function ConfigurationScreen({ session }: { session: Session }) {
   return (
     <View style={styles.container}>
       <View style={styles.verticallySpaced}>
-        <Input label="Username" value={username || ''} onChangeText={(text) => setUsername(text)} />
+        <Input label="Set Username" value={username || ''} onChangeText={(text) => setUsername(text)} />
+      </View>
+
+      <View style={styles.verticallySpaced}>
+        <Input label="Follower Level" value={username || ''} onChangeText={(text) => setUsername(text)} />
+        <Slider
+          value={0.5}
+          onValueChange={(value) => console.log(`Follower level: ${value}`)}
+          minimumValue={1}
+          maximumValue={2000000}
+          step={200}
+          />
+      </View>
+      <View style={styles.verticallySpaced}>
+        <Avatar
+          size={200}
+          url={avatarUrl}
+          onUpload={(url) => {
+            setAvatarUrl(url)
+            updateProfile({ username, website, avatar_url: url })
+          }}
+        />
       </View>
       <View style={[styles.verticallySpaced, styles.mt20]}>
         <Button
@@ -97,17 +122,6 @@ function ConfigurationScreen({ session }: { session: Session }) {
           onPress={() => navigation.navigate('LiveStream')}
         />
 
-      </View>
-
-      <View>
-        <Avatar
-          size={200}
-          url={avatarUrl}
-          onUpload={(url) => {
-            setAvatarUrl(url)
-            updateProfile({ username, website, avatar_url: url })
-          }}
-        />
       </View>
 
       <View style={styles.verticallySpaced}>
