@@ -1,9 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useState, useEffect, useRef, useReducer} from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView, FlatList } from 'react-native';
+import { LayoutAnimation, UIManager, Platform } from 'react-native';
+
 
 import LiveBadge     from './livebadge';
 import Comment       from './comment';
-import AnimatedHeart from './animatedheart';
+import HeartsBucket from './HeartsBucket';
+import AnimatedHeartOrig from './animatedheart';
+const AnimatedHeart = React.memo(AnimatedHeartOrig);
 
 import usersJson    from '../assets/users/users.json';
 import commentsJson from '../assets/users/comments.json';
@@ -33,6 +37,13 @@ const filter = require('../assets/icons/filter.png');
 
 /* ---------- main component ---------- */
 export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
+
+  // Enable LayoutAnimation on Android
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+
   /* users + comments pool */
   const userArray  = Object.values(usersJson);
   const allComments = [
@@ -46,6 +57,8 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
   const [comments, setComments] = useState([
     { username: 'dark_emeralds', profile_pic: AVATARS[4], text: 'Good Morning!!!' },
     { username: 'hey_sarah2002', profile_pic: AVATARS[5], text: 'bought a badge 💖💖' },
+  // { id: Date.now() + Math.random(), username: 'dark_emeralds', profile_pic: AVATARS[4], text: 'Good Morning!!!' },
+  // { id: Date.now() + Math.random(), username: 'hey_sarah2002',  profile_pic: AVATARS[5], text: 'bought a badge 💖💖' },
   ]);
 
   const [user, setUserAvatar] = useState({
@@ -56,20 +69,62 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
   const [followers, setFollowers] = useState(53);
   const [followDisplay, setFollowDisplay] = useState('53');
 
+  const FollowerGrowthSimulator = (() => {
+    const minFollowerCount = 1000;
+    const maxFollowerCount = 10000;
+    const period = 20;
+    const trendPeriod = 100;
+    const noiseLevel = 500;
+  
+    let t = 0;
+    const step = 0.1;
+    const A = (maxFollowerCount - minFollowerCount) / 2;
+    const omega = (2 * Math.PI) / period;
+    const omegaTrend = (2 * Math.PI) / trendPeriod;
+    const base = minFollowerCount; // Start low
+  
+    // function gaussianNoise(mean = 0, stdDev = 1) {
+    //   const u1 = Math.random();
+    //   const u2 = Math.random();
+    //   const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    //   return z0 * stdDev + mean;
+    // }
+  
+    return function getNextFollowerCount() {
+      const sinVal = A * Math.sin(omega * t);
+      const trendVal = (A / 2) * Math.sin(omegaTrend * t);
+      const derivative = A * omega * Math.cos(omega * t);
+      const rawNoise = Math.random() * 20;
+      const directionalNoise = derivative > 0 ? -Math.abs(rawNoise) : Math.abs(rawNoise);
+  
+      let followerCount = base + sinVal + trendVal + directionalNoise;
+      followerCount = Math.max(minFollowerCount, followerCount);
+      t += step;
+      return Math.round(followerCount);
+    };
+  })();
+
+  const renderViewers = (view) =>{
+    if (view >= 1_000_000)       setFollowDisplay(`${(view / 1_000_000).toFixed(1)}M`);
+    else if (view >= 100_000)    setFollowDisplay(`${(view / 1_000).toFixed(0)}K`);
+    else if (view >= 10_000)     setFollowDisplay(`${(view / 1_000).toFixed(1)}K`);
+    else if (view >= 1_000)      setFollowDisplay(view.toLocaleString());
+    else                         setFollowDisplay(String(view));
+  }
+
   /* tap anywhere to bump follower count */
   const handleScreenTap = () => {
     const inc = Math.floor(Math.random() * 500) + 1;
     const next = followers + inc;
     setFollowers(next);
-
-    if (next >= 1_000_000)       setFollowDisplay(`${(next / 1_000_000).toFixed(1)}M`);
-    else if (next >= 100_000)    setFollowDisplay(`${(next / 1_000).toFixed(0)}K`);
-    else if (next >= 10_000)     setFollowDisplay(`${(next / 1_000).toFixed(1)}K`);
-    else if (next >= 1_000)      setFollowDisplay(next.toLocaleString());
-    else                         setFollowDisplay(String(next));
+    renderViewers();
   };
 
-  /* auto-add comments every second */
+
+
+
+
+  // /* auto-add comments every second */
   const scrollViewRef = useRef();
   const userRef = useRef(user); // ✅ 1. Add a ref to hold latest user state
 
@@ -77,7 +132,71 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
     userRef.current = user;
   }, [user]);
   
-  useEffect(() => {
+  // useEffect(() => {
+  //   const id = setInterval(() => {
+  //     const { username } = userArray[Math.floor(Math.random() * userArray.length)];
+  //     const text = allComments[Math.floor(Math.random() * allComments.length)];
+  //     let avatar;
+  
+  //     // ✅ 3. Use ref instead of stale 'user'
+  //     if (!(username in userRef.current)) {
+  //       avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  
+  //       // ✅ 4. Update state and ref will get updated by effect
+  //       setUserAvatar(prev => ({ ...prev, [username]: avatar }));
+  //     } else {
+  //       avatar = userRef.current[username] ?? null;
+  //     }
+    
+  //     setComments(prev => {
+  //       const updated = [...prev, { username, profile_pic: avatar, text }];
+  //       return updated.slice(-10); // Keep only the last 30 comments
+  //     });
+
+  //   }, 3000);
+
+
+
+//   useEffect(() => {
+//   let isMounted = true;
+
+//   const postComment = () => {
+//     if (!isMounted) return;
+
+//     const { username } = userArray[Math.floor(Math.random() * userArray.length)];
+//     const text = allComments[Math.floor(Math.random() * allComments.length)];
+//     let avatar;
+
+//     if (!(username in userRef.current)) {
+//       avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+//       setUserAvatar(prev => ({ ...prev, [username]: avatar }));
+//     } else {
+//       avatar = userRef.current[username] ?? null;
+//     }
+
+//     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+//     setComments(prev => {
+//       const updated = [
+//         { id: Date.now() + Math.random(), username, profile_pic: avatar, text },
+//         ...prev,
+//       ];
+//       return updated.slice(0, 15);          // keep first (newest) 15 only
+//     });
+
+//     // schedule next one
+//     setTimeout(postComment, 3000);
+//   };
+
+//   postComment(); // start the loop
+
+//   return () => { isMounted = false; }; // cleanup
+// }, []);
+  
+  //   return () => clearInterval(id);
+  // }, []);
+
+
+    useEffect(() => {
     const id = setInterval(() => {
       const { username } = userArray[Math.floor(Math.random() * userArray.length)];
       const text = allComments[Math.floor(Math.random() * allComments.length)];
@@ -104,22 +223,56 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
     scrollViewRef.current?.scrollToEnd({ animated: true });
   }, [comments]);
 
-  /* ---------- floating hearts ---------- */
-  const [hearts, setHearts] = useState([]);
+
+
+  //
+
+
+
+  // /* ---------- floating hearts ---------- */
+  const MAX_HEARTS = 40;                 // never keep more than this
+  // const [hearts, setHearts] = useState([]);
+
+  const heartsRef          = useRef([]);
+  const [, bump]           = useReducer(x => x + 1, 0); // cheap “force re-render”
+
+  function addHeart(id) {
+    const list = heartsRef.current;
+    list.push(id);
+    if (list.length > MAX_HEARTS) list.shift();    // trim oldest
+    //bump()
+  }
+
+  function removeHeart(id) {
+    heartsRef.current = heartsRef.current.filter(h => h !== id);
+  }
+
+  // only re-render at most every 500 ms
+  const throttle = (() => {
+    let t = 0;
+    return () => {
+      const now = Date.now();
+      if (now - t > 500) { t = now; bump(); }
+    };
+  })();
 
   useEffect(() => {
     /* density modes */
     const MODES = [
-      { interval:  80,  batch: 1, duration: 60000 }, // heavy  60 s
-      { interval: 250,  batch: 1, duration: 30000 }, // medium 30 s
+      // { interval: 150,  batch: 1, duration: 45000 }, // heavy 45 s, but slower
+      // { interval:  80,  batch: 1, duration: 60000 }, // heavy  60 s
+      { interval: 300,  batch: 1, duration: 45000 },
+      { interval: 450,  batch: 1, duration: 30000 }, // medium 30 s
       { interval: 600,  batch: 1, duration: 10000 }, // light  10 s
-      { interval:1000,  batch: 1, duration:  8000 }, // low     8 s
+      { interval:1000,  batch: 1, duration:  8000 }, // low       8 s
     ];
 
     const spawnHeart = () => {
       const id = Date.now() + Math.random();
-      setHearts(prev => [...prev, id]);
-      setTimeout(() => setHearts(prev => prev.filter(h => h !== id)), 3000);
+      addHeart(id);
+      //throttle();                  // re-render at most twice a second
+      //setTimeout(() => { removeHeart(id); throttle(); }, 3000);
+      setTimeout(() => { removeHeart(id); bump(); }, 3000);
     };
 
     let mode = 0;
@@ -145,6 +298,24 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
     };
   }, []);
 
+
+
+  //
+
+
+  // Viewer growth logic
+  // useEffect(() => {
+
+  //   const intID = setInterval(() => {
+  //     newFollowerAmount = FollowerGrowthSimulator();
+  //     console.log('New Follower Amount:', newFollowerAmount);
+  //     setFollowers(newFollowerAmount);
+  //     renderViewers(newFollowerAmount);
+  //   }, Math.floor(Math.random() * (30000 - 10000 + 1)) + 10000);
+    
+  //   return () => clearInterval(intID);
+  // }, []);
+
   /* ---------- UI ---------- */
   return (
     <View onPress={handleScreenTap} style={styles.overlayContainer}>
@@ -152,7 +323,7 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
       <View style={styles.topBar}>
         <View style={styles.userInfo}>
           <Image source={userAvatar} style={styles.avatar} />
-          <Text style={styles.username}>parth_p29</Text>
+          <Text style={styles.username}>parth_p29232</Text>
           <Image source={downArrow} style={styles.downArrow} />
         </View>
 
@@ -181,11 +352,29 @@ export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
             <Comment key={i} userName={c.username} profilePic={c.profile_pic} userComment={c.text} />
           ))}
         </ScrollView>
+
+
+          {/* <FlatList
+          // ref={scrollViewRef}
+          inverted
+          data={comments}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={({ item }) => (
+            <Comment
+              userName={item.username}
+              profilePic={item.profile_pic}
+              userComment={item.text}
+            />
+          )}
+          showsVerticalScrollIndicator={false}
+          // onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+        /> */}
       </View>
 
       {/* floating hearts */}
       <View style={styles.floatingHearts}>
-        {hearts.map(id => <AnimatedHeart key={id} />)}
+        {/* {hearts.map(id => <AnimatedHeart key={id} />)} */}
+        <HeartsBucket hearts={heartsRef.current} />
       </View>
     </View>
   );

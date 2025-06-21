@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { View, StyleSheet, Image} from 'react-native';
 import { CameraView } from 'expo-camera';
 import InstagramLiveOverlay from '../components/liveoverlay';
+import { useIsFocused } from '@react-navigation/native';   // ⬅ pause when not visible
+
 
 const x = require('../assets/icons/xer.jpg')
 
@@ -9,6 +11,7 @@ const x = require('../assets/icons/xer.jpg')
 export default function LiveSimScreen({ navigation }) {
     
     const [facing, setFacing] = useState('back');
+    const isFocused = useIsFocused();                // tell CameraView to sleep
 
     function toggleCameraFacing() {
         setFacing(current => (current === 'back' ? 'front' : 'back'));
@@ -21,7 +24,14 @@ export default function LiveSimScreen({ navigation }) {
     return (
         <View style={{ flex: 1, backgroundColor: 'black', alignItems: 'center'}}>
           <View style={styles.blackTop}></View>
-          <CameraView style={styles.camera} facing={facing}>
+          <CameraView 
+            style={styles.camera} 
+            facing={facing}
+            isActive={isFocused}              // ⬅ sensor off when screen is blurred
+            fps={24}                          // ⬅ 24 fps preview
+            videoStabilizationMode="off"      // ⬅ save ISP cycles
+            videoQuality="720p"               // ⬅ 1280 × 720
+            >
               <View style={styles.overlay}>
                 <InstagramLiveOverlay onFlipCamera={toggleCameraFacing} onExit={exitLiveStream}/>
               </View>

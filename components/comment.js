@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { View, Text, Image, StyleSheet, Animated } from 'react-native';
 
 /* show the entire row only after the avatar finishes loading */
-export default function Comment({ userName, profilePic, userComment }) {
+function Comment({ userName, profilePic, userComment }) {
   const opacity = useRef(new Animated.Value(0)).current;
 
   const onAvatarLoaded = () => {
@@ -20,6 +20,8 @@ export default function Comment({ userName, profilePic, userComment }) {
     </Animated.View>
   );
 }
+
+export default React.memo(Comment);
 
 /* ---------- styles ---------- */
 const styles = StyleSheet.create({

@@ -113,7 +113,7 @@ function ConfigurationScreen({ route, navigation }) {
             />
           </View>
 
-        <View style={ {marginTop: 15, marginBottom: 20 } }>
+        <View style={ {marginTop: 15, marginBottom: 10 } }>
           <Button
             title={loading ? 'Loading ...' : 'Update'}
             onPress={() => updateProfile({ username, website, avatar_url: avatarUrl })}
