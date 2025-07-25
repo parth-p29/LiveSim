@@ -4,14 +4,13 @@ import { View, Text, Image, StyleSheet, Animated } from 'react-native';
 /* show the entire row only after the avatar finishes loading */
 function Comment({ userName, profilePic, userComment }) {
   const opacity = useRef(new Animated.Value(0)).current;
-
   const onAvatarLoaded = () => {
     Animated.timing(opacity, { toValue: 1, duration: 150, useNativeDriver: true }).start();
   };
 
   return (
     <Animated.View style={[styles.row, { opacity }]}>
-      <Image source={profilePic} style={styles.pfp} onLoadEnd={onAvatarLoaded} />
+      <Image source={{ uri: profilePic }} style={styles.pfp} onLoadEnd={onAvatarLoaded} />
 
       <View style={styles.textContainer}>
         <Text style={styles.name}>{userName}</Text>
@@ -29,7 +28,7 @@ const styles = StyleSheet.create({
 
   pfp: { width:30, height:30, borderRadius:15, marginRight:8 },
 
-  textContainer: { flexShrink:1 },
+  textContainer: { flexShrink:1, width:'78%' },
   name:    { fontWeight:'bold', color:'#fff' },
   comment: { color:'#fff', fontSize:14, marginVertical:2 },
 });

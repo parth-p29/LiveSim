@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-const emojis = ['❤️', '❤️', '❤️','❤️','❤️','❤️','❤️','💯', '🔥']
+const emojis = ['❤️', '❤️', '❤️','❤️','❤️','❤️','❤️','💯', '🔥', '😭']
 
 const AnimatedHeart = () => {
   /* ───────── unique path parameters (one-time per heart) ───────── */
@@ -32,7 +32,7 @@ const AnimatedHeart = () => {
   const y = useSharedValue(0);
 
   const animate = () => {
-    y.value = withTiming(-TRAVEL, { duration: 4500 });
+    y.value = withTiming(-TRAVEL, { duration: 5000 });
   };
   useEffect(animate, []);
 
@@ -40,7 +40,7 @@ const AnimatedHeart = () => {
   const animatedStyle = useAnimatedStyle(() => {
     const progress = -y.value / TRAVEL;          
     const translateX = BASE_X + amplitude * Math.sin(progress * Math.PI * 2 * cycles);
-    const opacity = progress < 0.8 ? 1 - (progress / 0.8) : 0;
+    const opacity = progress < 0.55 ? 1 - (progress / 0.55) : 0;
 
     return {
       transform: [{ translateY: y.value }, { translateX }],

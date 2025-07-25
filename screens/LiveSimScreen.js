@@ -8,10 +8,10 @@ import { useIsFocused } from '@react-navigation/native';   // ⬅ pause when not
 const x = require('../assets/icons/xer.jpg')
 
 
-export default function LiveSimScreen({ navigation }) {
-    
+export default function LiveSimScreen({ navigation, route }) {
+    const { username, profilePic } = route.params;
     const [facing, setFacing] = useState('back');
-    const isFocused = useIsFocused();                // tell CameraView to sleep
+    const isFocused = useIsFocused();   //         tell CameraView to sleep
 
     function toggleCameraFacing() {
         setFacing(current => (current === 'back' ? 'front' : 'back'));
@@ -33,7 +33,12 @@ export default function LiveSimScreen({ navigation }) {
             videoQuality="720p"               // ⬅ 1280 × 720
             >
               <View style={styles.overlay}>
-                <InstagramLiveOverlay onFlipCamera={toggleCameraFacing} onExit={exitLiveStream}/>
+                <InstagramLiveOverlay 
+                  onFlipCamera={toggleCameraFacing} 
+                  onExit={exitLiveStream} 
+                  username={username}
+                  profilePicURI={profilePic}
+                  />
               </View>
           </CameraView>
           <View style={styles.blackBottom}>

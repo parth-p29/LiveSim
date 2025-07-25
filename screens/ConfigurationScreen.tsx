@@ -18,6 +18,7 @@ function ConfigurationScreen({ route, navigation }) {
   const [star, setStar] = useState(false);
   const [superStar, setSuperStar] = useState(false);
   const [accountManager, setAccountManager] = useState(false);
+  const [isProfileReady, setIsProfileReady] = useState(false);
 
   useEffect(() => {
     if (session) {
@@ -46,6 +47,7 @@ function ConfigurationScreen({ route, navigation }) {
         setUsername(data.username)
         setWebsite(data.website)
         setAvatarUrl(data.avatar_url)
+        setIsProfileReady(true);
       }
     } catch (error) {
       if (error instanceof Error) {
@@ -217,10 +219,19 @@ function ConfigurationScreen({ route, navigation }) {
 
         <View style={[styles.verticallySpaced, styles.mt20]}>
           <Button
-            title="Start Livestream"
-            onPress={() => navigation.navigate('LiveStream')}
+            title={isProfileReady ? 'Start Livestream' : 'Loading...'}
+            onPress={() => {
+              if (isProfileReady) {
+                navigation.navigate('LiveStream', {
+                  username: username,
+                  profilePic: avatarUrl, // use the actual state once it's guaranteed ready
+                });
+              } else {
+                getProfile();
+              }
+            }}
+            disabled={!isProfileReady} // 🚫 prevents clicking too early
           />
-
         </View>
 
         <View style={{ marginTop: 80, marginBottom: 20 }}>

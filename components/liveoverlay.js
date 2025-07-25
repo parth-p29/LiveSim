@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useReducer} from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView, FlatList } from 'react-native';
-import { LayoutAnimation, UIManager, Platform } from 'react-native';
-
+import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { supabase } from '../lib/supabase'
+import MaskedView from '@react-native-masked-view/masked-view';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import LiveBadge     from './livebadge';
 import Comment       from './comment';
@@ -9,23 +10,12 @@ import HeartsBucket from './HeartsBucket';
 import AnimatedHeartOrig from './animatedheart';
 const AnimatedHeart = React.memo(AnimatedHeartOrig);
 
-import usersJson    from '../assets/users/users.json';
-import commentsJson from '../assets/users/comments.json';
+//  import usersJson    from '../assets/users/users.json';
+// import commentsJson from '../assets/users/comments.json';
 
 /* ---------- assets ---------- */
-const userAvatar = require('../assets/users/apic.jpg');
 const eyeIcon    = require('../assets/icons/i.png');
 const downArrow  = require('../assets/icons/dow.png');
-
-const AVATARS = [
-  require('../assets/users/ap5.jpg'),
-  require('../assets/users/ap6.jpg'),
-  require('../assets/users/apic.jpg'),
-  require('../assets/users/kp10.jpg'),
-  require('../assets/users/kp11.jpg'),
-  require('../assets/users/kp13.jpg'),
-  require('../assets/users/kp14.jpg'),
-];
 
 /* action icons */
 const exit   = require('../assets/icons/exit.png');
@@ -34,37 +24,85 @@ const mic    = require('../assets/icons/mic.png');
 const video  = require('../assets/icons/video.png');
 const flip   = require('../assets/icons/flip.png');
 const filter = require('../assets/icons/filter.png');
+// const filter = require('../assets')
 
-/* ---------- main component ---------- */
-export default function InstagramLiveOverlay({ onFlipCamera, onExit }) {
+let cachedImageList = null; // Cache for profile pictures
 
-  // Enable LayoutAnimation on Android
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
+function getRandomIntExcluding() {
+  const exclusions = new Set([73, 74])
+  let num
+
+  do {
+    num = Math.floor(Math.random() * 76) // generates 0 to 75 inclusive
+  } while (exclusions.has(num))
+
+  return num
 }
 
+function getRandomProfilePicture() {
+  const random_image = `Compressed_${getRandomIntExcluding()}.jpg`
+  console.log('Fetching image:', random_image)
+  const { data, error } = supabase
+    .storage
+    .from('profile-pics')
+    .getPublicUrl(random_image)
+    
+  if (error || !data) {
+    console.error('Error fetching image list:', error)
+    return null
+  }
 
-  /* users + comments pool */
-  const userArray  = Object.values(usersJson);
-  const allComments = [
-    ...commentsJson.funny,
-    ...commentsJson.intro,
-    ...commentsJson.random,
-    ...commentsJson.common,
-  ];
+  img_uri = data.publicUrl
+  return img_uri
+}
+
+/* ---------- main component ---------- */
+export default function InstagramLiveOverlay({ onFlipCamera, onExit, username, profilePicURI }) {
+
+  const [avatarUrl, setAvatarUrl] = useState(null);
+  const avatarSize = { height: 150, width: 150 }
+
+  useEffect(() => {
+    if (profilePicURI) {
+      downloadImage(profilePicURI)
+    }
+  }, [profilePicURI])
+
+  async function downloadImage(path) {
+    console.log('Downloading image from path:', path)
+    try {
+      const { data, error } = await supabase.storage.from('avatars').download(path)
+
+      if (error) {
+        throw error
+      }
+      const fr = new FileReader()
+      fr.readAsDataURL(data)
+      fr.onload = () => {
+        setAvatarUrl(String(fr.result))
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        console.log('Error downloading image: ', error.message)
+      }
+    }
+  }
+
+  // /* users + comments pool */
+  // const userArray  = Object.values(usersJson);
+  // const allComments = [
+  //   ...commentsJson.funny,
+  //   ...commentsJson.intro,
+  //   ...commentsJson.random,
+  //   ...commentsJson.common,
+  // ];
 
   /* state: comments & follower count */
-  const [comments, setComments] = useState([
-    { username: 'dark_emeralds', profile_pic: AVATARS[4], text: 'Good Morning!!!' },
-    { username: 'hey_sarah2002', profile_pic: AVATARS[5], text: 'bought a badge 💖💖' },
-  // { id: Date.now() + Math.random(), username: 'dark_emeralds', profile_pic: AVATARS[4], text: 'Good Morning!!!' },
-  // { id: Date.now() + Math.random(), username: 'hey_sarah2002',  profile_pic: AVATARS[5], text: 'bought a badge 💖💖' },
-  ]);
+  const [comments, setComments] = useState([]);
 
-  const [user, setUserAvatar] = useState({
-    dark_emeralds: AVATARS[4],
-    hey_sarah2002: AVATARS[5],
-  });
+  const [user, setUserAvatar] = useState({});
+
+  const [generatedComments, setGeneratedComments] = useState([]);
 
   const [followers, setFollowers] = useState(53);
   const [followDisplay, setFollowDisplay] = useState('53');
@@ -120,9 +158,22 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
     renderViewers();
   };
 
+  const getCommentList = async () => {
+    console.log('Fetching comment list from oarthhhasd');
+    const response = await fetch("https://vusfp4bcmmrdno3d6ycuqchpri0sgtvx.lambda-url.us-east-2.on.aws/")
 
+    console.log('Fetched list');
 
+    if (!response.ok) {
+      console.error('Error fetching comment list:', response.status);   
+      return [];
+    }
 
+    const commentList = await response.json();
+    console.log('Fetched data');
+
+    return commentList["comments"];
+  }
 
   // /* auto-add comments every second */
   const scrollViewRef = useRef();
@@ -131,92 +182,61 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
   useEffect(() => {
     userRef.current = user;
   }, [user]);
-  
-  // useEffect(() => {
-  //   const id = setInterval(() => {
-  //     const { username } = userArray[Math.floor(Math.random() * userArray.length)];
-  //     const text = allComments[Math.floor(Math.random() * allComments.length)];
-  //     let avatar;
-  
-  //     // ✅ 3. Use ref instead of stale 'user'
-  //     if (!(username in userRef.current)) {
-  //       avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-  
-  //       // ✅ 4. Update state and ref will get updated by effect
-  //       setUserAvatar(prev => ({ ...prev, [username]: avatar }));
-  //     } else {
-  //       avatar = userRef.current[username] ?? null;
-  //     }
-    
-  //     setComments(prev => {
-  //       const updated = [...prev, { username, profile_pic: avatar, text }];
-  //       return updated.slice(-10); // Keep only the last 30 comments
-  //     });
 
-  //   }, 3000);
+  useEffect(() => {
+    console.log('Fetching comments from server');
+    const fetchComments = async () => {
+      const generatedComments = await getCommentList();
+      console.log('Generated comments');
+      setGeneratedComments(generatedComments);
+      console.log('Set generated comments');
+    };
 
-
-
-//   useEffect(() => {
-//   let isMounted = true;
-
-//   const postComment = () => {
-//     if (!isMounted) return;
-
-//     const { username } = userArray[Math.floor(Math.random() * userArray.length)];
-//     const text = allComments[Math.floor(Math.random() * allComments.length)];
-//     let avatar;
-
-//     if (!(username in userRef.current)) {
-//       avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-//       setUserAvatar(prev => ({ ...prev, [username]: avatar }));
-//     } else {
-//       avatar = userRef.current[username] ?? null;
-//     }
-
-//     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-//     setComments(prev => {
-//       const updated = [
-//         { id: Date.now() + Math.random(), username, profile_pic: avatar, text },
-//         ...prev,
-//       ];
-//       return updated.slice(0, 15);          // keep first (newest) 15 only
-//     });
-
-//     // schedule next one
-//     setTimeout(postComment, 3000);
-//   };
-
-//   postComment(); // start the loop
-
-//   return () => { isMounted = false; }; // cleanup
-// }, []);
-  
-  //   return () => clearInterval(id);
-  // }, []);
-
-
-    useEffect(() => {
-    const id = setInterval(() => {
-      const { username } = userArray[Math.floor(Math.random() * userArray.length)];
-      const text = allComments[Math.floor(Math.random() * allComments.length)];
-      let avatar;
-  
-      // ✅ 3. Use ref instead of stale 'user'
-      if (!(username in userRef.current)) {
-        avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-  
-        // ✅ 4. Update state and ref will get updated by effect
-        setUserAvatar(prev => ({ ...prev, [username]: avatar }));
-      } else {
-        avatar = userRef.current[username] ?? null;
-      }
-    
-      setComments(prev => [...prev, { username, profile_pic: avatar, text }]);
-    }, 3000);
-  
-    return () => clearInterval(id);
+    fetchComments();
   }, []);
+
+  const commentRef = useRef(0); // ✅ 2. Use a ref to hold the latest comment state
+    
+  useEffect(() => {
+    if (generatedComments.length === 0) {
+      console.log('No comments to display');
+      return;
+    }
+
+    const id = setInterval(() => {
+
+      const { comment, profile_pic_url, username } = generatedComments[commentRef.current];
+
+      if (!comment) {
+        console.log('No more comments to display');
+        clearInterval(id);
+        return;
+      }
+      //       const text = allComments[Math.floor(Math.random() * allComments.length)];
+      // let avatar;
+
+      // // ✅ 3. Use ref instead of stale 'user'
+      // if (!(username in userRef.current)) {
+      //   //avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+      //   avatar = getRandomProfilePicture(); // Fetch a random profile picture
+
+      //   // ✅ 4. Update state and ref will get updated by effect
+      //   setUserAvatar(prev => ({ ...prev, [username]: avatar }));
+      // } else {
+      //   avatar = userRef.current[username] ?? null;
+      // }
+    
+      setComments(prev => [...prev, { username: username, profile_pic: profile_pic_url, text: comment }]);
+
+      commentRef.current += 1; // Increment the comment index
+      if (commentRef.current >= generatedComments.length) {
+        console.log('Reached the end of generated comments');
+        commentRef.current = 0; // Reset to loop through comments again
+      }   
+    }, 3000);
+
+    return () => clearInterval(id);
+  }, [generatedComments]);
 
   /* always scroll to newest comment */
   useEffect(() => {
@@ -304,17 +324,22 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 
 
   // Viewer growth logic
-  // useEffect(() => {
+useEffect(() => {
+  let timeoutId;
 
-  //   const intID = setInterval(() => {
-  //     newFollowerAmount = FollowerGrowthSimulator();
-  //     console.log('New Follower Amount:', newFollowerAmount);
-  //     setFollowers(newFollowerAmount);
-  //     renderViewers(newFollowerAmount);
-  //   }, Math.floor(Math.random() * (30000 - 10000 + 1)) + 10000);
-    
-  //   return () => clearInterval(intID);
-  // }, []);
+  const updateFollowers = () => {
+    const newFollowerAmount = FollowerGrowthSimulator();
+    setFollowers(newFollowerAmount);
+    renderViewers(newFollowerAmount);
+
+    const delay = Math.floor(Math.random() * (30000 - 10000 + 1)) + 10000;
+    timeoutId = setTimeout(updateFollowers, delay);
+  };
+
+  updateFollowers();
+
+  return () => clearTimeout(timeoutId);
+}, []);
 
   /* ---------- UI ---------- */
   return (
@@ -322,10 +347,18 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
       {/* top bar */}
       <View style={styles.topBar}>
         <View style={styles.userInfo}>
-          <Image source={userAvatar} style={styles.avatar} />
-          <Text style={styles.username}>parth_p29232</Text>
-          <Image source={downArrow} style={styles.downArrow} />
-        </View>
+          {avatarUrl ? (
+            <Image
+              source={{ uri: avatarUrl }}
+              accessibilityLabel="Avatar"
+              style={[avatarSize, styles.avatar, styles.image]}
+            />
+          ) : (
+            <View style={[avatarSize, styles.avatar, styles.noImage]} />
+          )}
+      <Text style={styles.username}>{username}</Text>
+      <Image source={downArrow} style={styles.downArrow} />
+    </View>
 
         <View style={styles.liveSection}>
           <LiveBadge />
@@ -345,31 +378,52 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
         </View>
       </View>
 
-      {/* comments */}
-      <View style={styles.scrollWrapper}>
+
+
+
+      {/* old comments */}
+      {/* <View style={styles.scrollWrapper}>
         <ScrollView ref={scrollViewRef} style={styles.scrollArea} showsVerticalScrollIndicator={false}>
           {comments.map((c, i) => (
             <Comment key={i} userName={c.username} profilePic={c.profile_pic} userComment={c.text} />
           ))}
         </ScrollView>
+      </View> */}
 
-
-          {/* <FlatList
-          // ref={scrollViewRef}
-          inverted
-          data={comments}
-          keyExtractor={(item) => String(item.id)}
-          renderItem={({ item }) => (
-            <Comment
-              userName={item.username}
-              profilePic={item.profile_pic}
-              userComment={item.text}
+        {/* comments with top‐fade mask */}
+      <View style={styles.scrollWrapper}>
+        <MaskedView
+          style={{ flex: 1 }}
+          maskElement={
+            <LinearGradient
+              // transparent at 0% → hides content
+              // opaque by 10% → shows content
+              // stays opaque thereafter
+              colors={['rgba(0,0,0,0)', 'rgba(0,0,0,1)', 'rgba(0,0,0,1)']}
+              locations={[0, 0.1, 1]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={{ flex: 1 }}
             />
-          )}
-          showsVerticalScrollIndicator={false}
-          // onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
-        /> */}
+          }
+        >
+          <ScrollView
+            ref={scrollViewRef}
+            style={styles.scrollArea}
+            showsVerticalScrollIndicator={false}
+          >
+            {comments.map((c, i) => (
+              <Comment
+                key={i}
+                userName={c.username}
+                profilePic={c.profile_pic}
+                userComment={c.text}
+              />
+            ))}
+          </ScrollView>
+        </MaskedView>
       </View>
+
 
       {/* floating hearts */}
       <View style={styles.floatingHearts}>
