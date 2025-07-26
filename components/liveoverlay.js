@@ -343,40 +343,42 @@ useEffect(() => {
 
   /* ---------- UI ---------- */
   return (
-    <View onPress={handleScreenTap} style={styles.overlayContainer}>
-      {/* top bar */}
-      <View style={styles.topBar}>
-        <View style={styles.userInfo}>
-          {avatarUrl ? (
-            <Image
-              source={{ uri: avatarUrl }}
-              accessibilityLabel="Avatar"
-              style={[avatarSize, styles.avatar, styles.image]}
-            />
-          ) : (
-            <View style={[avatarSize, styles.avatar, styles.noImage]} />
-          )}
+  <View onPress={handleScreenTap} style={styles.overlayContainer}>
+
+    {/* top bar */}
+    <View style={styles.topBar}>
+      <View style={styles.userInfo}>
+        {avatarUrl ? (
+          <Image
+            source={{ uri: avatarUrl }}
+            accessibilityLabel="Avatar"
+            style={[avatarSize, styles.avatar, styles.image]}
+          />
+        ) : (
+          <View style={[avatarSize, styles.avatar, styles.noImage]}>
+            </View>
+        )}
       <Text style={styles.username}>{username}</Text>
       <Image source={downArrow} style={styles.downArrow} />
     </View>
 
-        <View style={styles.liveSection}>
-          <LiveBadge />
-          <View style={styles.viewerCountContainer}>
-            <Image source={eyeIcon} style={styles.eyeIcon} />
-            <Text style={styles.viewerCount}>{followDisplay}</Text>
-          </View>
+      <View style={styles.liveSection}>
+        <LiveBadge />
+        <View style={styles.viewerCountContainer}>
+          <Image source={eyeIcon} style={styles.eyeIcon} />
+          <Text style={styles.viewerCount}>{followDisplay}</Text>
+        </View>
 
-          <View style={styles.userActionContainer}>
-            <TouchableOpacity onPress={onExit}><Image source={exit}   style={styles.icons} /></TouchableOpacity>
-            <Image source={photos} style={styles.icons} />
-            <Image source={mic}    style={styles.icons} />
-            <Image source={video}  style={styles.icons} />
-            <TouchableOpacity onPress={onFlipCamera}><Image source={flip} style={styles.icons} /></TouchableOpacity>
-            <Image source={filter} style={styles.icons} />
-          </View>
+        <View style={styles.userActionContainer}>
+          <TouchableOpacity onPress={onExit}><Image source={exit}   style={styles.icons} /></TouchableOpacity>
+          <Image source={photos} style={styles.icons} />
+          <Image source={mic}    style={styles.icons} />
+          <Image source={video}  style={styles.icons} />
+          <TouchableOpacity onPress={onFlipCamera}><Image source={flip} style={styles.icons} /></TouchableOpacity>
+          <Image source={filter} style={styles.icons} />
         </View>
       </View>
+    </View>
 
 
 
@@ -400,7 +402,7 @@ useEffect(() => {
               // opaque by 10% → shows content
               // stays opaque thereafter
               colors={['rgba(0,0,0,0)', 'rgba(0,0,0,1)', 'rgba(0,0,0,1)']}
-              locations={[0, 0.1, 1]}
+              locations={[0, 0.11, 1]}
               start={{ x: 0, y: 0 }}
               end={{ x: 0, y: 1 }}
               style={{ flex: 1 }}
@@ -451,7 +453,7 @@ const styles = StyleSheet.create({
 
   icons:{ width:40, height:40, tintColor:'#fff', marginVertical:-5, marginBottom:15 },
 
-  scrollWrapper:{ flexDirection:'row', alignItems:'flex-end', height:220, width:'90%', marginTop:190 },
+  scrollWrapper:{ flexDirection:'row', alignItems:'flex-end', height:220, width:'90%', marginTop:170 },
   scrollArea:{ paddingHorizontal:10 },
 
   floatingHearts:{ position:'absolute', bottom:0, right:10 },

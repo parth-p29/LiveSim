@@ -35,30 +35,30 @@ export default function App() {
   }, [])
 
   return (
-  <NavigationContainer>
-    <Stack.Navigator initialRouteName={session == null ? 'SignIn' : 'Home'}>
-      {session == null ? (
-        <Stack.Screen
-          name="SignIn"
-          component={LoginScreen}
-          options={{ title: 'Sign in' }}
-        />
-      ) : (
-        <>
-          <Stack.Screen 
-            name="Configure your livestream" 
-            component={ConfigurationScreen} 
-            initialParams={{ session }}
-          />
-
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName={session == null ? 'SignIn' : 'Home'}>
+        {session == null ? (
           <Stack.Screen
-            name="LiveStream"
-            component={LiveSimScreen}
-            options={{ headerShown: false }}
+            name="SignIn"
+            component={LoginScreen}
+            options={{ title: 'Sign in' }}
           />
-        </>
-      )}
-    </Stack.Navigator>
-  </NavigationContainer>
+        ) : (
+          <>
+            <Stack.Screen 
+              name="Configure your livestream" 
+              component={ConfigurationScreen} 
+              initialParams={{ session }}
+            />
+
+            <Stack.Screen
+              name="LiveStream"
+              component={LiveSimScreen}
+              options={{ headerShown: false }}
+            />
+          </>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
   )
 }
