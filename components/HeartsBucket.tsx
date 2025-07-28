@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import AnimatedHeart from './animatedheart';
+import React from "react";
+import { View, StyleSheet } from "react-native";
+import AnimatedHeart from "./animatedheart";
 
 function HeartsBucket({ hearts }) {
   return (
@@ -15,5 +15,5 @@ function HeartsBucket({ hearts }) {
 export default React.memo(HeartsBucket);
 
 const styles = StyleSheet.create({
-  wrapper: { position: 'absolute', bottom: 0, right: 10 },
+  wrapper: { position: "absolute", bottom: 0, right: 10 },
 });

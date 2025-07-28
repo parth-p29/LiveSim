@@ -1,12 +1,12 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import React from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 
 export default function LiveBadge() {
   return (
     <LinearGradient
       // An array of color stops for the gradient
-      colors={['#FF0068', '#FF0068']}
+      colors={["#FF0068", "#FF0068"]}
       style={styles.liveBadge}
     >
       <Text style={styles.liveBadgeText}>LIVE</Text>
@@ -20,17 +20,17 @@ const styles = StyleSheet.create({
 
     padding: 9,
 
-    borderRadius: '8%',
+    borderRadius: "8%",
     // We use flex/alignItems/justifyContent to center the text,
     // but it’s optional depending on your layout.
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   liveBadgeText: {
-    color: '#fff',
+    color: "#fff",
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: "600",
     letterSpacing: 1,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
 });

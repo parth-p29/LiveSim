@@ -1,37 +1,36 @@
-
 class User {
-    #username
-    #gender
-    #profilePicUrl
-    #comments
+  #username;
+  #gender;
+  #profilePicUrl;
+  #comments;
 
-    static userTypes = {
-        boy: "boy",
-        girl: "girl"
-    }
+  static userTypes = {
+    boy: "boy",
+    girl: "girl",
+  };
 
-    constructor(username, gender, profilePicUrl=null) {
-        this.#username = username
-        this.#gender = gender
-        this.#profilePicUrl = profilePicUrl
-        this.#comments = []
-    }
+  constructor(username, gender, profilePicUrl = null) {
+    this.#username = username;
+    this.#gender = gender;
+    this.#profilePicUrl = profilePicUrl;
+    this.#comments = [];
+  }
 
-    get username() {
-        return this.#username
-    }
+  get username() {
+    return this.#username;
+  }
 
-    get gender() {
-        return this.#gender
-    }
+  get gender() {
+    return this.#gender;
+  }
 
-    get profilePicUrl() {
-        return this.#profilePicUrl
-    }
+  get profilePicUrl() {
+    return this.#profilePicUrl;
+  }
 
-    set profilePicUrl(url) {
-        this.#profilePicUrl = url
-    }
+  set profilePicUrl(url) {
+    this.#profilePicUrl = url;
+  }
 }
 
-export default User
+export default User;

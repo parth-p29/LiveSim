@@ -1,46 +1,44 @@
-import React, { useEffect, useRef } from 'react';
-import Icon from 'react-native-vector-icons/AntDesign';
-import { TouchableOpacity, Dimensions, StyleSheet, Text } from 'react-native';
+import React, { useEffect, useRef } from "react";
+import { Dimensions, StyleSheet, Text } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
-} from 'react-native-reanimated';
+} from "react-native-reanimated";
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-const emojis = ['❤️', '❤️', '❤️','❤️','❤️','❤️','❤️','💯', '🔥', '😭']
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+const ANIMATION_DURATION = 5000; // 5 seconds to reach halfway up
+const emojis = ["❤️", "❤️", "❤️", "❤️", "❤️", "❤️", "❤️", "❤️", "❤️", "💯", "🔥", "😭"];
 
-const AnimatedHeart = () => {
-  /* ───────── unique path parameters (one-time per heart) ───────── */
-  const amplitude = useRef((4 + Math.random() * 6) * (Math.random() < 0.5 ? -1 : 1)).current; // ±4-10 px
-  const cycles    = useRef(1 + Math.random()).current;                                         // 1-2 sine cycles
-  const BASE_X    = -20;   // every heart starts at exactly the same X (column)
+export default function AnimatedHeart() {
+  // unique sway parameters
+  const amplitude = useRef(
+    (4 + Math.random() * 6) * (Math.random() < 0.5 ? -1 : 1)
+  ).current; // ±4–10px
+  const cycles = useRef(1 + Math.random()).current; // 1–2 sine cycles
+  const BASE_X = -20;
 
-  const [emoji, setEmoji] = React.useState(emojis[Math.floor(Math.random() * emojis.length)]);
+  const [emoji] = React.useState(
+    emojis[Math.floor(Math.random() * emojis.length)]
+  );
 
-  // change the emoji every emojii render
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     setEmoji(emojis[Math.floor(Math.random() * emojis.length)]);
-  //   }, 7000); // change emoji every second
-
-  //   return () => clearInterval(interval);
-  // }, []);
-
-  /* ───────── vertical travel ───────── */
-  const TRAVEL = SCREEN_HEIGHT * 0.5;
+  // vertical travel is half the screen
+  const TRAVEL = SCREEN_HEIGHT * 0.25;
   const y = useSharedValue(0);
 
-  const animate = () => {
-    y.value = withTiming(-TRAVEL, { duration: 5000 });
-  };
-  useEffect(animate, []);
+  // kick off the float
+  useEffect(() => {
+    y.value = withTiming(-TRAVEL, { duration: ANIMATION_DURATION });
+  }, []);
 
-  /* ───────── animated style ───────── */
+  // build animated style
   const animatedStyle = useAnimatedStyle(() => {
-    const progress = -y.value / TRAVEL;          
-    const translateX = BASE_X + amplitude * Math.sin(progress * Math.PI * 2 * cycles);
-    const opacity = progress < 0.55 ? 1 - (progress / 0.55) : 0;
+    const progress = -y.value / TRAVEL; // 0 → 1 over the journey
+    const translateX =
+      BASE_X + amplitude * Math.sin(progress * Math.PI * 2 * cycles);
+
+    // fade linearly as we go
+    const opacity = 1 - progress;
 
     return {
       transform: [{ translateY: y.value }, { translateX }],
@@ -50,20 +48,19 @@ const AnimatedHeart = () => {
 
   return (
     <Animated.View style={[styles.heart, animatedStyle]}>
-      {/* <TouchableOpacity activeOpacity={0.8}> */}
-        {/* <Icon name="heart" color="#ffffff" size={25} /> */}
-        <Text style={{ color: '#ffffff', fontSize: 25 }}>{emoji}</Text>
-      {/* </TouchableOpacity> */}
+      <Text style={styles.text}>{emoji}</Text>
     </Animated.View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   heart: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 5,
-    right: -17,              // every heart spawns at the exact same spot
+    right: -17,
+  },
+  text: {
+    color: "#fff",
+    fontSize: 19,
   },
 });
-
-export default AnimatedHeart;
