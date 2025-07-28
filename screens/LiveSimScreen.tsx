@@ -3,9 +3,9 @@ import { View, StyleSheet, Image, Text, Button } from "react-native";
 import { CameraView, CameraType, useCameraPermissions } from "expo-camera";
 import InstagramLiveOverlay from "../components/liveoverlay";
 import { useIsFocused } from "@react-navigation/native"; // ⬅ pause when not visible
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions, Platform } from "react-native";
 
-const { width, height } = Dimensions.get('window');
+const { width, height } = Dimensions.get("window");
 // import Button from '../components/button';
 
 const x = require("../assets/icons/xer.jpg");
@@ -16,22 +16,21 @@ export default function LiveSimScreen({ navigation, route }) {
   const [permission, requestPermission] = useCameraPermissions();
   const isFocused = useIsFocused(); //         tell CameraView to sleep
 
-  const [isSmallScreen] = useState(width <= 390 || height <= 844)
-
+  const [isSmallScreen] = useState(width <= 390 || height <= 844);
 
   const dstyling = {
     false: {
       width: 390,
       height: 42,
       textAlign: "center",
-  },
+    },
 
     true: {
       width: 364,
       height: 39.8,
       textAlign: "center",
     },
-  }
+  };
 
   function toggleCameraFacing() {
     setFacing((current) => (current === "back" ? "front" : "back"));
@@ -41,9 +40,9 @@ export default function LiveSimScreen({ navigation, route }) {
     navigation.navigate("Configure your livestream");
   }
 
-  useEffect(()=>{
-    console.log("small screen", isSmallScreen)
-  }, [])
+  useEffect(() => {
+    console.log("small screen", isSmallScreen);
+  }, []);
 
   if (!permission || !permission.granted) {
     return (
@@ -81,9 +80,12 @@ export default function LiveSimScreen({ navigation, route }) {
       </CameraView>
 
       <View style={styles.blackBottom}>
-        <Image source={x} style={[styles.xStyle, dstyling[String(isSmallScreen)]]} />
+        <Image
+          source={x}
+          style={[styles.xStyle, dstyling[String(isSmallScreen)]]}
+        />
       </View>
- 
+
       {/* <View style={styles.blackBottom}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
               <Image source={commentBox} style={{ width: 430, height: 20, marginRight: 10 }} />
@@ -111,7 +113,7 @@ const styles = StyleSheet.create({
     width: "98%",
     borderRadius: 12,
     alignSelf: "center",
-    overflow: 'hidden'
+    overflow: "hidden",
   },
   blackTop: {
     height: 45,

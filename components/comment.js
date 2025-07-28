@@ -1,28 +1,26 @@
 import React, { useState, useRef } from "react";
 import { View, Text, Image, StyleSheet, Animated } from "react-native";
 
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions, Platform } from "react-native";
 
-const { width, height } = Dimensions.get('window');
+const { width, height } = Dimensions.get("window");
 
 /* show the entire row only after the avatar finishes loading */
 function Comment({ userName, profilePic, userComment }) {
-
-  const [isSmallScreen] = useState(width <= 390 || height <= 844)
-
+  const [isSmallScreen] = useState(width <= 390 || height <= 844);
 
   const dstyling = {
-      false: {
-        flexShrink: 1, 
-        width: "73%"
+    false: {
+      flexShrink: 1,
+      width: "73%",
     },
 
-      true: {
-        flexShrink: 1, 
-        width: "65%"
-        //width: "78%"
+    true: {
+      flexShrink: 1,
+      width: "65%",
+      //width: "78%"
     },
-  }
+  };
 
   const opacity = useRef(new Animated.Value(0)).current;
   const onAvatarLoaded = () => {

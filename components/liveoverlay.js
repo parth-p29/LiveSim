@@ -15,9 +15,9 @@ import LiveBadge from "./livebadge";
 import Comment from "./comment";
 import HeartsBucket from "./HeartsBucket";
 import AnimatedHeartOrig from "./animatedheart";
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions, Platform } from "react-native";
 
-const { width, height } = Dimensions.get('window');
+const { width, height } = Dimensions.get("window");
 const AnimatedHeart = React.memo(AnimatedHeartOrig);
 
 //  import usersJson    from '../assets/users/users.json';
@@ -78,8 +78,7 @@ export default function InstagramLiveOverlay({
   const [avatarUrl, setAvatarUrl] = useState(null);
   const avatarSize = { height: 150, width: 150 };
 
-  const [isSmallScreen] = useState(width <= 390 || height <= 844)
-
+  const [isSmallScreen] = useState(width <= 390 || height <= 844);
 
   const dstyling = {
     false: {
@@ -88,7 +87,7 @@ export default function InstagramLiveOverlay({
       height: 180,
       // marginTop: 170,
       marginTop: 220,
-  },
+    },
 
     true: {
       flexDirection: "row",
@@ -96,8 +95,8 @@ export default function InstagramLiveOverlay({
       height: 180,
       // marginTop: 170,
       marginTop: 165,
-  },
-  }
+    },
+  };
 
   useEffect(() => {
     if (profilePicURI) {
